@@ -28,7 +28,7 @@ public abstract class WorldFilmControllerMixin {
         method = "render",
         at = @At(
             value = "INVOKE",
-            target = "Lmchorse/bbs_mod/utils/clips/ClipContext;setup(IF)Lmchorse/bbs_mod/utils/clips/ClipContext;"
+            target = "Lmchorse/bbs_mod/camera/clips/CameraClipContext;setup(IF)Lmchorse/bbs_mod/utils/clips/ClipContext;"
         ),
         index = 1
     )
