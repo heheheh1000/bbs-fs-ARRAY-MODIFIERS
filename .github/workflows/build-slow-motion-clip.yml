@@ -1,4 +1,8 @@
 name: Build BBS Slow Motion Clip
+
+concurrency:
+  group: bbs-slow-motion-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [slow-motion-clip-1.20.1]
@@ -8,6 +12,7 @@ on:
       - 'build.gradle'
       - 'gradle.properties'
       - 'gradlew'
+      - '.github/workflows/build-slow-motion-clip.yml'
   pull_request:
     branches: [slow-motion-clip-1.20.1]
   workflow_dispatch:
@@ -21,6 +26,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       - name: Publish matching BBS to Maven local
         run: bash ./gradlew publishToMavenLocal --no-daemon --stacktrace
       - name: Build addon
