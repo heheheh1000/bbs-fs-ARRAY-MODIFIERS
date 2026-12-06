@@ -2,44 +2,42 @@
 
 Target: **BBS FS 2.7 / Minecraft 1.20.1 / Fabric / Java 17**.
 
-## Current implementation
+## Implemented
 
 - Separate Fabric addon with common and client BBS addon entrypoints.
-- Registers `bbsslowmotion:slow_motion` in the camera clip factory.
-- Adds a dedicated in-BBS keyframe editor panel for the speed channel.
-- Speed keyframes are source-film ticks per output tick: 1.0 = normal, 0.25 = quarter speed.
-- The speed curve is integrated and used to sample the underlying camera clip stack.
-- Speed keyframes use BBS's built-in double keyframe factory and interpolation controls.
+- Registers `bbsslowmotion:slow_motion` as a clip on the BBS camera timeline.
+- Dedicated in-BBS speed keyframe editor using BBS's built-in double keyframe system.
+- Speed values: 1.0 = normal, 0.5 = half speed, 0.25 = quarter speed; 0 = freeze.
+- Multiple slow-motion sections are supported. The highest-layer enabled section wins if sections overlap.
+- Shared output-time to source-time mapping is applied to the `WorldFilmController` replay clock and camera timeline.
+- Fractional actor and camera render transitions are scaled by the active speed, so slow motion does not merely skip every few whole ticks.
+- The same controller path is used by normal world-film playback and the world video-export controller.
 
-## Important limitation
+## Important limits
 
-This first integration remaps the **underlying camera clip stack only**. It does not yet slow replay actors, replay actions, particles or all world simulation. A later controller-level integration must drive all film consumers from a shared remapped clock and must be tested during video export. No full-scene slow-motion claim is made yet.
+This build is **CI-compiled**, but it has not yet been launched inside a real Minecraft client or verified with a rendered test video. Runtime testing is still required.
+
+The remapper controls BBS film playback: replay actors, their keyframed poses/actions, and the BBS camera clip timeline. It does not slow the entire Minecraft world simulation or guarantee that every external mod's particle/effect system is time-scaled. Camera-independent bullet-time controls are a later feature.
 
 ## Build
 
-From the BBS source checkout, publish BBS to Maven local:
+The repository workflow publishes the matching BBS build to Maven local, then builds this addon with Java 21 as the Gradle/Loom runtime. The addon bytecode targets Java 17.
+
+For a local build from the BBS repository root:
 
 ```powershell
 .\gradlew.bat publishToMavenLocal
-```
-
-Then build the addon:
-
-```powershell
 cd addons\slow-motion-clip
 ..\..\gradlew.bat build
 ```
 
-Jar output: `addons/slow-motion-clip/build/libs/`.
+Jar output: `addons/slow-motion-clip/build/libs/bbs-slow-motion-clip-0.1.0.jar`.
 
-## CI build
+## Remaining validation
 
-GitHub Actions compiles the matching BBS source into Maven local and then builds the addon jar. The wrapper is invoked through Bash so checkout file-mode differences on Linux do not block the build.
-
-## Remaining work
-
-- [ ] Controller-level shared time remapping for actors and replay actions.
-- [ ] Particle/effect time support where underlying systems allow it.
-- [ ] Camera-independent / bullet-time mode.
-- [ ] Frame-accurate video-export sampling.
-- [ ] Compile against the exact BBS 2.7-1.20.1 build and run an in-game test.
+- [ ] Launch Minecraft 1.20.1 with BBS FS 2.7 and this addon.
+- [ ] Add a Slow Motion clip to a film camera timeline and edit speed keyframes.
+- [ ] Verify actor pose, camera, actions and audio remain synchronized in preview.
+- [ ] Export a test video and inspect frame pacing and clip duration.
+- [ ] Test save/reload and overlapping sections.
+- [ ] Add optional camera-independent bullet-time mode.
