@@ -18,6 +18,6 @@ public final class SlowMotionAddon implements BBSAddonMod {
     public void onRegisterCameraClips(RegisterCameraClipsEvent event) {
         BBSApi.requireVersion(MOD_ID, 2);
         event.factory.register(CLIP_ID, SlowMotionClip.class,
-            new ClipFactoryData(Icons.CURVES, Colors.CYAN));
+            new ClipFactoryData(Icons.ARC, Colors.CYAN));
     }
 }
