@@ -34,6 +34,6 @@ public abstract class WorldFilmControllerMixin {
     )
     private float bbsslowmotion$scaleCameraSubTick(float transition) {
         WorldFilmController controller = (WorldFilmController) (Object) this;
-        return transition * SlowMotionTimeMapper.speedAt(controller.film, controller.tick);
+        return transition * SlowMotionTimeMapper.speedAt(controller.film, controller.tick + 0.5F);
     }
 }
