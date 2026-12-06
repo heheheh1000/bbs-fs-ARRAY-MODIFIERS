@@ -32,6 +32,10 @@ cd addons\slow-motion-clip
 
 Jar output: `addons/slow-motion-clip/build/libs/`.
 
+## CI build
+
+GitHub Actions compiles the matching BBS source into Maven local and then builds the addon jar. The wrapper is invoked through Bash so checkout file-mode differences on Linux do not block the build.
+
 ## Remaining work
 
 - [ ] Controller-level shared time remapping for actors and replay actions.
