@@ -3,7 +3,8 @@
   "package": "dev.sheezan.bbsslowmotion.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
-    "WorldFilmControllerMixin"
+    "WorldFilmControllerMixin",
+    "BaseFilmControllerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
