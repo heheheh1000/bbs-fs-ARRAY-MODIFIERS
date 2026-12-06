@@ -61,10 +61,10 @@ public final class SlowMotionTimeMapper {
         return Math.max(0, (int) Math.floor(mapped));
     }
 
-    public static float speedAt(Film film, int outputTick) {
+    public static float speedAt(Film film, float outputTick) {
         if (film == null) return 1F;
         List<SlowMotionClip> clips = film.camera.getClips(SlowMotionClip.class);
-        SlowMotionClip active = highestLayerAt(clips, outputTick + 0.5D);
+        SlowMotionClip active = highestLayerAt(clips, outputTick);
         return active == null ? 1F : (float) active.speedAt(outputTick - active.tick.get());
     }
 
