@@ -10,6 +10,12 @@
     "bbs-addon": ["dev.sheezan.bbsslowmotion.SlowMotionAddon"],
     "bbs-client-addon": ["dev.sheezan.bbsslowmotion.SlowMotionAddonClient"]
   },
+  "mixins": [
+    {
+      "config": "bbsslowmotion.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.20.1",
