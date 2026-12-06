@@ -20,7 +20,7 @@ public abstract class BaseFilmControllerMixin {
     ) {
         if ((Object) this instanceof WorldFilmController controller) {
             cir.setReturnValue(cir.getReturnValue()
-                * SlowMotionTimeMapper.speedAt(controller.film, controller.tick));
+                * SlowMotionTimeMapper.speedAt(controller.film, controller.tick + 0.5F));
         }
     }
 }
