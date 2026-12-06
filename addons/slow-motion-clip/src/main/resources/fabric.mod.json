@@ -3,11 +3,12 @@
   "id": "bbsslowmotion",
   "version": "${version}",
   "name": "BBS Slow Motion Clip",
-  "description": "Keyframe-driven time remapping for BBS FS 2.7 on Minecraft 1.20.1.",
+  "description": "Keyframe-driven slow-motion camera clip for BBS FS 2.7 on Minecraft 1.20.1.",
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "bbs-client-addon": ["dev.sheezan.bbsslowmotion.SlowMotionAddon"]
+    "bbs-addon": ["dev.sheezan.bbsslowmotion.SlowMotionAddon"],
+    "bbs-client-addon": ["dev.sheezan.bbsslowmotion.SlowMotionAddonClient"]
   },
   "depends": {
     "fabricloader": ">=0.16.0",
