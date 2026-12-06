@@ -1,62 +1,83 @@
 package dev.sheezan.bbsslowmotion;
 
 import mchorse.bbs_mod.film.Film;
-import mchorse.bbs_mod.utils.clips.Clip;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
- * Shared output-film-tick to source-film-tick mapping. Slow-motion clips are time-warp
- * markers on the camera timeline; the highest-layer enabled marker wins when sections overlap.
+ * Maps output-film time to source-film time. Slow-motion clips are time-warp markers;
+ * the highest-layer enabled marker wins where sections overlap.
  */
 public final class SlowMotionTimeMapper {
-    private static final int SUBSTEPS = 8;
+    private static final int SUBSTEPS_PER_TICK = 8;
 
     private SlowMotionTimeMapper() {}
 
     public static int map(Film film, int outputTick) {
         if (film == null || outputTick <= 0) return Math.max(0, outputTick);
 
-        List<SlowMotionClip> clips = film.camera.getClips(SlowMotionClip.class);
+        List<SlowMotionClip> clips = film.camera.getClips(SlowMotionClip.class).stream()
+            .filter(clip -> clip.enabled.get() && clip.tick.get() < outputTick)
+            .toList();
+
         if (clips.isEmpty()) return outputTick;
 
+        List<Double> boundaries = new ArrayList<>();
+        boundaries.add(0D);
+        boundaries.add((double) outputTick);
+
+        for (SlowMotionClip clip : clips) {
+            boundaries.add((double) Math.max(0, clip.tick.get()));
+            boundaries.add((double) Math.min(outputTick, clip.tick.get() + clip.duration.get()));
+        }
+
+        boundaries.sort(Comparator.naturalOrder());
+
         double mapped = 0D;
-        double step = 1D / SUBSTEPS;
+        for (int i = 0; i < boundaries.size() - 1; i++) {
+            double start = boundaries.get(i);
+            double end = boundaries.get(i + 1);
+            if (end <= start) continue;
 
-        for (int i = 0; i < outputTick * SUBSTEPS; i++) {
-            double sample = (i + 0.5D) * step;
-            SlowMotionClip active = null;
+            double midpoint = (start + end) * 0.5D;
+            SlowMotionClip active = highestLayerAt(clips, midpoint);
 
-            for (SlowMotionClip clip : clips) {
-                if (!clip.enabled.get()) continue;
-                double start = clip.tick.get();
-                double end = start + clip.duration.get();
-
-                if (sample >= start && sample < end
-                    && (active == null || clip.layer.get() > active.layer.get())) {
-                    active = clip;
-                }
+            if (active == null) {
+                mapped += end - start;
+                continue;
             }
 
-            double speed = active == null ? 1D : active.speedAt((float) (sample - active.tick.get()));
-            mapped += speed * step;
+            int steps = Math.max(1, (int) Math.ceil((end - start) * SUBSTEPS_PER_TICK));
+            double step = (end - start) / steps;
+            for (int sample = 0; sample < steps; sample++) {
+                double outputTime = start + (sample + 0.5D) * step;
+                SlowMotionClip selected = highestLayerAt(clips, outputTime);
+                mapped += (selected == null ? 1D : selected.speedAt((float) (outputTime - selected.tick.get()))) * step;
+            }
         }
 
         return Math.max(0, (int) Math.floor(mapped));
     }
 
-    /** Instantaneous speed at an output timeline position, for sub-tick render interpolation. */
     public static float speedAt(Film film, int outputTick) {
         if (film == null) return 1F;
+        List<SlowMotionClip> clips = film.camera.getClips(SlowMotionClip.class);
+        SlowMotionClip active = highestLayerAt(clips, outputTick + 0.5D);
+        return active == null ? 1F : (float) active.speedAt(outputTick - active.tick.get());
+    }
 
+    private static SlowMotionClip highestLayerAt(List<SlowMotionClip> clips, double outputTime) {
         SlowMotionClip active = null;
-        for (SlowMotionClip clip : film.camera.getClips(SlowMotionClip.class)) {
-            if (clip.enabled.get() && clip.isInside(outputTick)
+        for (SlowMotionClip clip : clips) {
+            double start = clip.tick.get();
+            double end = start + clip.duration.get();
+            if (outputTime >= start && outputTime < end
                 && (active == null || clip.layer.get() > active.layer.get())) {
                 active = clip;
             }
         }
-
-        return active == null ? 1F : (float) active.speedAt(outputTick - active.tick.get());
+        return active;
     }
 }
