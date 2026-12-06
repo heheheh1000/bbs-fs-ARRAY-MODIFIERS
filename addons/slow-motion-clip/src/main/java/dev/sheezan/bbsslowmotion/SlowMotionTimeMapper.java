@@ -73,7 +73,7 @@ public final class SlowMotionTimeMapper {
         for (SlowMotionClip clip : clips) {
             double start = clip.tick.get();
             double end = start + clip.duration.get();
-            if (outputTime >= start && outputTime < end
+            if (clip.enabled.get() && outputTime >= start && outputTime < end
                 && (active == null || clip.layer.get() > active.layer.get())) {
                 active = clip;
             }
