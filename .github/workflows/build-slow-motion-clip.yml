@@ -11,6 +11,7 @@ on:
       - 'src/**'
       - 'build.gradle'
       - 'gradle.properties'
+      - 'settings.gradle'
       - 'gradlew'
       - '.github/workflows/build-slow-motion-clip.yml'
   pull_request:
@@ -36,10 +37,22 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
       - name: Publish matching BBS to Maven local
-        run: bash ./gradlew publishToMavenLocal --no-daemon --stacktrace
+        run: |
+          for attempt in 1 2 3; do
+            if bash ./gradlew publishToMavenLocal --no-daemon --stacktrace; then exit 0; fi
+            echo "BBS publish attempt $attempt failed; retrying after 20 seconds..."
+            sleep 20
+          done
+          exit 1
       - name: Build addon
         working-directory: addons/slow-motion-clip
-        run: bash ../../gradlew build --no-daemon --stacktrace
+        run: |
+          for attempt in 1 2 3; do
+            if bash ../../gradlew build --no-daemon --stacktrace; then exit 0; fi
+            echo "Addon build attempt $attempt failed; retrying after 20 seconds..."
+            sleep 20
+          done
+          exit 1
       - name: Upload addon jar
         uses: actions/upload-artifact@v4
         with:
