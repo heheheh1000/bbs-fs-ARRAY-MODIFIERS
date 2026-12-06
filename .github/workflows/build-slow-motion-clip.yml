@@ -22,10 +22,10 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Publish matching BBS to Maven local
-        run: ./gradlew publishToMavenLocal --no-daemon
+        run: bash ./gradlew publishToMavenLocal --no-daemon --stacktrace
       - name: Build addon
         working-directory: addons/slow-motion-clip
-        run: ../../gradlew build --no-daemon
+        run: bash ../../gradlew build --no-daemon --stacktrace
       - name: Upload addon jar
         uses: actions/upload-artifact@v4
         with:
