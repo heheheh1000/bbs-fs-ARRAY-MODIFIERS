@@ -21,7 +21,7 @@ The remapper controls BBS film playback: replay actors, their keyframed poses/ac
 
 ## Build
 
-The repository workflow publishes the matching BBS build to Maven local, then builds this addon with Java 21 as the Gradle/Loom runtime. The addon bytecode targets Java 17.
+The repository workflow publishes the matching BBS build to Maven local, then builds this addon with Java 21 as the Gradle/Loom runtime. The addon bytecode targets Java 17. CI runs are serialized and Gradle dependencies are cached to avoid duplicate concurrent downloads.
 
 For a local build from the BBS repository root:
 
